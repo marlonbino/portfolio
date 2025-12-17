@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marlon Amunga | Full Stack Engineer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        
+        :root { scroll-behavior: smooth; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+            overflow-x: hidden;
+            margin: 0;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa 0%, #c084fc 50%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #canvas-container, #labels-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100vh;
+            pointer-events: none; transition: opacity 0.8s ease;
+        }
+        #canvas-container { z-index: 5; }
+        #labels-container { z-index: 10; }
+
+        .skill-tag {
+            position: absolute;
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(8px);
+            border-radius: 99px;
+            font-size: 0.7rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #ffffff;
+            white-space: nowrap;
+            letter-spacing: 0.05em;
+        }
+
+        section {
+            min-height: 100vh;
+            position: relative;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            padding: 6rem 1.5rem;
+        }
+
+        .expertise-card {
+            background: rgba(15, 23, 42, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .expertise-card:hover {
+            background: rgba(30, 41, 59, 0.5);
+            border-color: rgba(96, 165, 250, 0.4);
+            transform: translateY(-10px);
+        }
+
+        .stack-pill {
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.4s ease;
+        }
+
+        .expertise-card:hover .stack-pill {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .expertise-card .stack-pill:nth-child(1) { transition-delay: 0.1s; }
+        .expertise-card .stack-pill:nth-child(2) { transition-delay: 0.2s; }
+        .expertise-card .stack-pill:nth-child(3) { transition-delay: 0.3s; }
+        .expertise-card .stack-pill:nth-child(4) { transition-delay: 0.4s; }
+
+        .name-glow { text-shadow: 0 0 40px rgba(96, 165, 250, 0.3); }
+
+        .placeholder-pulse {
+            background: linear-gradient(90deg, #0f172a 25%, #1e293b 50%, #0f172a 75%);
+            background-size: 200% 100%;
+            animation: pulse 2.5s infinite linear;
+        }
+        @keyframes pulse { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        .hero-content {
+            max-width: min(90vw, 500px);
+            max-height: min(70vh, 500px);
+        }
+
+        .hero-content h1 {
+            font-size: clamp(2rem, 8vw, 6rem);
+        }
+
+        .hero-content p {
+            font-size: clamp(0.875rem, 2vw, 1.25rem);
+        }
+    </style>
+</head>
+<body class="bg-slate-950">
+
+    <div id="canvas-container"></div>
+    <div id="labels-container"></div>
+
+    <nav class="fixed w-full z-[100] py-6 px-6 md:px-12 flex justify-between items-center bg-slate-950/40 backdrop-blur-xl border-b border-white/5">
+        <a href="#" class="text-2xl font-black tracking-tighter gradient-text">MA.</a>
+        <div class="hidden md:flex gap-10 text-[10px] font-black uppercase tracking-[0.4em] items-center">
+            <a href="#expertise" class="hover:text-blue-400 transition">Expertise</a>
+            <a href="#projects" class="hover:text-blue-400 transition">Projects</a>
+            <a href="resume.html" class="bg-white text-slate-950 px-6 py-2 rounded-full hover:bg-blue-400 hover:text-white transition-all shadow-lg shadow-white/5">Resume</a>
+        </div>
+    </nav>
+
+    <section id="hero" class="justify-center text-center">
+        <div data-aos="zoom-out" data-aos-duration="1500" class="relative z-50 hero-content mx-auto px-6">
+            <h2 class="text-blue-500 font-mono tracking-[0.6em] mb-4 uppercase text-[10px] font-bold">Systems Architect</h2>
+            <h1 class="font-black mb-8 tracking-tighter name-glow leading-none">
+                Marlon <span class="gradient-text">Amunga</span>
+            </h1>
+            <p class="mx-auto text-slate-400 font-light mb-12 px-6">
+                Engineering <span class="text-white font-medium">resilient backends</span> and <span class="text-white font-medium">cinematic interfaces</span>.
+            </p>
+            <div class="flex gap-4 justify-center flex-wrap">
+                <a href="#expertise" class="bg-blue-600 text-white px-10 py-4 rounded-full text-xs font-black uppercase tracking-widest hover:bg-blue-500 transition-all">Explore Tech</a>
+                <a href="resume.html" class="bg-white/5 border border-white/10 text-white px-10 py-4 rounded-full text-xs font-black uppercase tracking-widest hover:bg-white/10 transition-all">View CV</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="expertise" class="max-w-7xl mx-auto">
+        <div class="w-full">
+            <div class="mb-20 text-center" data-aos="fade-up">
+                <h3 class="text-blue-500 font-mono mb-2 uppercase tracking-[0.3em] text-[10px] font-bold">Capabilities</h3>
+                <h2 class="text-5xl md:text-6xl font-black text-white tracking-tight">Core Expertise.</h2>
+            </div>
+            
+            <div class="grid md:grid-cols-4 gap-6">
+                <div class="expertise-card p-10 rounded-[2.5rem]" data-aos="fade-up" data-aos-delay="100">
+                    <div class="w-14 h-14 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-8 border border-blue-500/20">
+                        <i data-lucide="cpu" class="text-blue-400 w-7 h-7"></i>
+                    </div>
+                    <h4 class="text-white font-bold text-xl mb-4">Backend</h4>
+                    <p class="text-slate-500 text-sm leading-relaxed mb-8">Logic at scale with high-concurrency architecture.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">FASTAPI</span>
+                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">DJANGO</span>
+                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">PYTHON</span>
+                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">NODE.JS</span>
+                    </div>
+                </div>
+
+                <div class="expertise-card p-10 rounded-[2.5rem]" data-aos="fade-up" data-aos-delay="200">
+                    <div class="w-14 h-14 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-8 border border-purple-500/20">
+                        <i data-lucide="terminal" class="text-purple-400 w-7 h-7"></i>
+                    </div>
+                    <h4 class="text-white font-bold text-xl mb-4">DevOps</h4>
+                    <p class="text-slate-500 text-sm leading-relaxed mb-8">Seamless deployment and infrastructure as code.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">DOCKER</span>
+                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">AWS</span>
+                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">K8S</span>
+                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">GIT ACTIONS</span>
+                    </div>
+                </div>
+
+                <div class="expertise-card p-10 rounded-[2.5rem]" data-aos="fade-up" data-aos-delay="300">
+                    <div class="w-14 h-14 bg-pink-500/10 rounded-2xl flex items-center justify-center mb-8 border border-pink-500/20">
+                        <i data-lucide="zap" class="text-pink-400 w-7 h-7"></i>
+                    </div>
+                    <h4 class="text-white font-bold text-xl mb-4">Frontend</h4>
+                    <p class="text-slate-500 text-sm leading-relaxed mb-8">Performance-driven, motion-rich user experiences.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">REACT</span>
+                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">THREE.JS</span>
+                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">TAILWIND</span>
+                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">GSAP</span>
+                    </div>
+                </div>
+
+                <div class="expertise-card p-10 rounded-[2.5rem]" data-aos="fade-up" data-aos-delay="400">
+                    <div class="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-8 border border-emerald-500/20">
+                        <i data-lucide="database" class="text-emerald-400 w-7 h-7"></i>
+                    </div>
+                    <h4 class="text-white font-bold text-xl mb-4">Database</h4>
+                    <p class="text-slate-500 text-sm leading-relaxed mb-8">Highly optimized schemas and data integrity logic.</p>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">POSTGRES</span>
+                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">REDIS</span>
+                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">MONGODB</span>
+                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">GRAPHQL</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects" class="max-w-7xl mx-auto">
+        <div class="w-full">
+            <div class="mb-20" data-aos="fade-right">
+                <h3 class="text-blue-500 font-mono mb-2 uppercase tracking-[0.3em] text-[10px] font-bold">Selected Works</h3>
+                <h2 class="text-5xl md:text-6xl font-black text-white tracking-tight">Project Gallery.</h2>
+            </div>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="expertise-card p-5 rounded-[3rem] group" data-aos="zoom-in-up">
+                    <div class="w-full h-72 rounded-[2rem] placeholder-pulse mb-6"></div>
+                    <div class="px-2">
+                        <h4 class="text-white font-black text-lg uppercase">System Neural</h4>
+                        <p class="text-slate-500 text-[11px]">Real-time backend orchestration engine.</p>
+                    </div>
+                </div>
+                <div class="expertise-card p-5 rounded-[3rem] group" data-aos="zoom-in-up" data-aos-delay="200">
+                    <div class="w-full h-72 rounded-[2rem] placeholder-pulse mb-6"></div>
+                    <div class="px-2">
+                        <h4 class="text-white font-black text-lg uppercase">Prism UI</h4>
+                        <p class="text-slate-500 text-[11px]">Next-gen 3D visualization dashboard.</p>
+                    </div>
+                </div>
+                <div class="expertise-card p-5 rounded-[3rem] group" data-aos="zoom-in-up" data-aos-delay="400">
+                    <div class="w-full h-72 rounded-[2rem] placeholder-pulse mb-6"></div>
+                    <div class="px-2">
+                        <h4 class="text-white font-black text-lg uppercase">Cloud Horizon</h4>
+                        <p class="text-slate-500 text-[11px]">Automated infrastructure scaling suite.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-20 text-center border-t border-white/5 opacity-40 text-[9px] font-bold uppercase tracking-[0.6em]">
+        <p>Marlon Amunga &copy; 2025 // Innovation through Architecture</p>
+    </footer>
+
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script>
+        lucide.createIcons();
+        AOS.init({ duration: 1200, once: false });
+
+        const container = document.getElementById('canvas-container');
+        const labelContainer = document.getElementById('labels-container');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 2000);
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        container.appendChild(renderer.domElement);
+
+        let rotationSpeed = 0.0018; 
+        const sphereGeom = new THREE.SphereGeometry(250, 50, 50);
+        const sphereMat = new THREE.PointsMaterial({ color: 0x3b82f6, size: 1.2, transparent: true, opacity: 0.15 });
+        const globe = new THREE.Points(sphereGeom, sphereMat);
+        scene.add(globe);
+
+        const skills = ['Python', 'Django', 'FastAPI', 'Node.js', 'Docker', 'AWS', 'React', 'Three.js', 'PostgreSQL', 'Redis'];
+        const labels = skills.map((skill, i) => {
+            const el = document.createElement('div');
+            el.className = 'skill-tag';
+            el.innerText = skill;
+            labelContainer.appendChild(el);
+            return {
+                element: el,
+                phi: Math.acos(-1 + (2 * i) / skills.length), 
+                theta: Math.sqrt(skills.length * Math.PI) * Math.acos(-1 + (2 * i) / skills.length),
+                distance: 330, speedFactor: 1.4
+            };
+        });
+
+        camera.position.z = 800;
+
+        window.addEventListener('scroll', () => {
+            const scrollPercent = window.scrollY / window.innerHeight;
+            const opacity = Math.max(0, 1 - scrollPercent * 1.8);
+            container.style.opacity = opacity;
+            labelContainer.style.opacity = opacity;
+        });
+
+        function animate() {
+            requestAnimationFrame(animate);
+            globe.rotation.y += rotationSpeed;
+            globe.rotation.x += rotationSpeed * 0.1;
+
+            labels.forEach((label) => {
+                label.theta += rotationSpeed * label.speedFactor; 
+                const x = label.distance * Math.sin(label.phi) * Math.cos(label.theta);
+                const y = label.distance * Math.sin(label.phi) * Math.sin(label.theta);
+                const z = label.distance * Math.cos(label.phi);
+                const vector = new THREE.Vector3(x, y, z);
+                vector.applyAxisAngle(new THREE.Vector3(0, 1, 0), globe.rotation.y);
+                vector.applyAxisAngle(new THREE.Vector3(1, 0, 0), globe.rotation.x);
+                vector.project(camera);
+                const screenX = (vector.x * .5 + .5) * window.innerWidth;
+                const screenY = (-(vector.y * .5) + .5) * window.innerHeight;
+                label.element.style.transform = `translate(-50%, -50%) translate(${screenX}px, ${screenY}px)`;
+                label.element.style.opacity = vector.z > 0.6 ? '0.05' : '1';
+                label.element.style.zIndex = vector.z > 0.6 ? '1' : '30';
+            });
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+        animate();
+    </script>
+</body>
+</html>

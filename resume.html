@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume | Marlon Amunga</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #020617;
+            color: #f8fafc;
+            line-height: 1.6;
+        }
+
+        .gradient-text {
+            background: linear-gradient(135deg, #60a5fa 0%, #c084fc 50%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-header {
+            font-family: monospace;
+            font-size: 0.7rem;
+            font-weight: 900;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .section-header::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .exp-card {
+            position: relative;
+            padding-left: 2rem;
+            border-left: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 3rem;
+        }
+
+        .exp-dot {
+            position: absolute;
+            left: -4.5px;
+            top: 8px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #3b82f6;
+            box-shadow: 0 0 10px rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="p-6 md:p-20 selection:bg-blue-500/30">
+
+    <div class="max-w-4xl mx-auto">
+        <header class="flex flex-col md:flex-row justify-between items-start mb-20">
+            <div>
+                <h1 class="text-5xl font-black tracking-tighter mb-2">Marlon Isaiah <span class="gradient-text">Amunga</span></h1>
+                <p class="text-slate-400 font-mono text-xs tracking-widest uppercase">Full Stack Engineer | ML Practitioner</p>
+            </div>
+            <div class="mt-8 md:mt-0 text-left md:text-right space-y-1">
+                <p class="text-sm font-medium">Nairobi, Kenya</p>
+                <p class="text-sm text-slate-400">0799979067</p>
+                <p class="text-sm text-blue-400 font-medium">marlonisaiah12@gmail.com</p>
+                <a href="https://github.com/marlonbino" target="_blank" class="text-xs text-slate-500 hover:text-white transition uppercase font-black tracking-widest">github.com/marlonbino</a>
+            </div>
+        </header>
+
+        <section class="mb-20">
+            <div class="section-header text-blue-500">Summary</div>
+            <p class="text-xl text-slate-300 font-light leading-relaxed">
+                Final-year Software Engineering student with a proven track record of building production-grade applications. 
+                Currently specializing in <span class="text-white font-medium">Machine Learning and Data Science</span>, with a deep background in 
+                <span class="text-white font-medium">full-stack JavaScript/Python development</span>. Passionate about architecting scalable systems 
+                and delivering cinematic, high-performance user interfaces.
+            </p>
+        </section>
+
+        <section class="mb-20">
+            <div class="section-header text-purple-500">Technical Arsenal</div>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-x-8 gap-y-12">
+                <div>
+                    <h4 class="text-white font-black text-[10px] uppercase tracking-widest mb-4">Languages</h4>
+                    <p class="text-sm text-slate-400">JavaScript (ES6+), TypeScript, Python, HTML5/CSS3</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-black text-[10px] uppercase tracking-widest mb-4">Frontend</h4>
+                    <p class="text-sm text-slate-400">React.js, Next.js, React Native, Tailwind CSS, Three.js, Redux</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-black text-[10px] uppercase tracking-widest mb-4">Backend</h4>
+                    <p class="text-sm text-slate-400">Node.js, Django, FastAPI, Express.js, Flask</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-black text-[10px] uppercase tracking-widest mb-4">Databases</h4>
+                    <p class="text-sm text-slate-400">PostgreSQL, MongoDB, Redis, Firebase, MySQL</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-black text-[10px] uppercase tracking-widest mb-4">Cloud & DevOps</h4>
+                    <p class="text-sm text-slate-400">Docker, Kubernetes, AWS EC2, CI/CD Pipelines, Git</p>
+                </div>
+                <div>
+                    <h4 class="text-white font-black text-[10px] uppercase tracking-widest mb-4">Intelligence</h4>
+                    <p class="text-sm text-slate-400">TensorFlow, NLP, Data Analysis, Scikit-learn</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-20">
+            <div class="section-header text-pink-500">Selected Experience</div>
+            
+            <div class="exp-card">
+                <div class="exp-dot !bg-blue-400 shadow-blue-400/50"></div>
+                <div class="flex flex-col md:flex-row justify-between items-start mb-4">
+                    <div>
+                        <h3 class="text-white font-bold text-xl">ML Engineer & Data Scientist</h3>
+                        <p class="text-blue-400 font-medium">BTC-ITC CONSULTING — Mombasa Road, Nairobi</p>
+                    </div>
+                    <span class="text-[10px] font-black bg-blue-500/10 text-blue-400 px-3 py-1 rounded-full uppercase tracking-tighter mt-2 md:mt-0">Aug 2024 — Present</span>
+                </div>
+                <ul class="text-slate-400 text-sm space-y-3 list-disc list-outside ml-4">
+                    <li>Earned full-time employment within 5 months following an exceptional performance as a technical attachee.</li>
+                    <li>Engineering <span class="text-white">Machine Learning translation models</span> to enhance regional communication accessibility.</li>
+                    <li>Designed and deployed the firm's <span class="text-white">Kitchen Inventory System</span>, automating resource tracking and logistics.</li>
+                    <li>Technical Account Manager for <span class="text-white">Somali Helpline 116</span>, managing critical system availability and data integrity.</li>
+                    <li>Contributing to open-source firm projects focusing on system scalability and automated workflows.</li>
+                </ul>
+            </div>
+
+            <div class="exp-card">
+                <div class="exp-dot !bg-slate-700"></div>
+                <div class="flex flex-col md:flex-row justify-between items-start mb-4">
+                    <div>
+                        <h3 class="text-white font-bold text-xl">Freelance Developer</h3>
+                        <p class="text-slate-400 font-medium">LinkedIn Global Clients</p>
+                    </div>
+                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-tighter mt-2 md:mt-0">2023 — Aug 2024</span>
+                </div>
+                <ul class="text-slate-500 text-sm space-y-2 list-disc list-outside ml-4">
+                    <li>Developed custom web and mobile apps for 5+ international clients.</li>
+                    <li>Built a business portfolio with React/Firebase, successfully reducing bounce rates by 40%.</li>
+                    <li>Task management tool using Django REST + React Native (improved client productivity by 25%).</li>
+                </ul>
+            </div>
+
+            <div class="exp-card !mb-0">
+                <div class="exp-dot !bg-slate-700"></div>
+                <div class="flex flex-col md:flex-row justify-between items-start mb-4">
+                    <div>
+                        <h3 class="text-white font-bold text-xl">Assistant ICT Support</h3>
+                        <p class="text-slate-400 font-medium">KCA University</p>
+                    </div>
+                    <span class="text-[10px] font-black text-slate-500 uppercase tracking-tighter mt-2 md:mt-0">Mar 2023 — Dec 2023</span>
+                </div>
+                <ul class="text-slate-500 text-sm space-y-2 list-disc list-outside ml-4">
+                    <li>Managed timelines for the student portal scaling project, reducing delivery times by 30%.</li>
+                    <li>Spearheaded adoption of new engineering software, increasing project accuracy by 15%.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="mb-24">
+            <div class="section-header text-emerald-500">Education</div>
+            <div class="flex flex-col md:flex-row justify-between items-start">
+                <div>
+                    <h3 class="text-white font-bold text-xl">BSc in Software Development</h3>
+                    <p class="text-slate-400">KCA University</p>
+                    <p class="text-[10px] font-mono text-slate-600 mt-2 uppercase tracking-[0.2em]">Algorithms • Cloud Computing • Software Architecture</p>
+                </div>
+                <div class="text-right mt-4 md:mt-0">
+                    <span class="bg-emerald-500/10 text-emerald-500 text-[10px] px-4 py-2 rounded-full font-black uppercase tracking-tighter">Expected 2025</span>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center pt-10 border-t border-white/5">
+            <a href="index.html" class="inline-block bg-white text-slate-950 px-8 py-3 rounded-full text-[10px] font-black uppercase tracking-[0.4em] hover:bg-blue-400 hover:text-white transition-all">
+                Back to Portfolio
+            </a>
+        </footer>
+    </div>
+
+</body>
+</html>
