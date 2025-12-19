@@ -3,320 +3,1073 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Marlon Amunga | Full Stack Engineer</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    
+    <title>Marlon Amunga | Cosmic Portfolio</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tween.js/20.0.0/tween.umd.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
-        
-        :root { scroll-behavior: smooth; }
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #020617;
-            color: #f8fafc;
-            overflow-x: hidden;
+        :root {
+            --primary: #8b5cf6;
+            --secondary: #06b6d4;
+            --accent: #a78bfa;
+            --bg: #0a0118;
+            --card-bg: rgba(15, 5, 30, 0.85);
+            --text-primary: #ffffff;
+            --text-secondary: #94a3b8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html {
             margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text-primary);
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            overflow-x: hidden;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+        
+        /* 3D Canvas Container */
+        #canvas-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Content Container */
+        #content {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            padding: 30px;
+            z-index: 100;
+            gap: 40px;
+            background: linear-gradient(to bottom, rgba(10, 1, 24, 0.95), transparent);
+            backdrop-filter: blur(10px);
+        }
+        nav a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.875rem;
+            letter-spacing: 0.5px;
+        }
+        nav a:hover { color: var(--primary); }
+        nav a.active {
+            color: var(--primary);
+            text-shadow: 0 0 20px var(--primary);
+        }
+
+        /* Sections */
+        .section {
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 100px 20px;
+            position: relative;
+        }
+
+        .section-hero {
+            text-align: left;
+            justify-content: flex-start;
+            align-items: flex-start;
+            padding-left: 10%;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: clamp(3rem, 8vw, 6rem);
+            margin: 0;
+            font-weight: 900;
+            letter-spacing: -2px;
+            line-height: 0.9;
+        }
+
+        h2 {
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 1rem;
         }
 
         .gradient-text {
-            background: linear-gradient(135deg, #60a5fa 0%, #c084fc 50%, #f472b6 100%);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
+            background-clip: text;
         }
 
-        #canvas-container, #labels-container {
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100vh;
-            pointer-events: none; transition: opacity 0.8s ease;
-        }
-        #canvas-container { z-index: 5; }
-        #labels-container { z-index: 10; }
-
-        .skill-tag {
-            position: absolute;
-            padding: 6px 14px;
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            backdrop-filter: blur(8px);
-            border-radius: 99px;
-            font-size: 0.7rem;
-            font-weight: 900;
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: clamp(0.875rem, 2vw, 1.125rem);
+            margin-top: 20px;
+            letter-spacing: 2px;
             text-transform: uppercase;
-            color: #ffffff;
-            white-space: nowrap;
-            letter-spacing: 0.05em;
+            font-weight: 600;
         }
 
-        section {
-            min-height: 100vh;
-            position: relative;
-            z-index: 20;
-            display: flex;
-            align-items: center;
-            padding: 6rem 1.5rem;
+        /* Cards */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
         }
 
-        .expertise-card {
-            background: rgba(15, 23, 42, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            padding: 2rem;
+            transition: all 0.3s ease;
             position: relative;
             overflow: hidden;
         }
 
-        .expertise-card:hover {
-            background: rgba(30, 41, 59, 0.5);
-            border-color: rgba(96, 165, 250, 0.4);
-            transform: translateY(-10px);
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
         }
 
-        .stack-pill {
+        .card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.3);
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-tech {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .tech-tag {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--accent);
+            padding: 0.4rem 0.8rem;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid rgba(139, 92, 246, 0.3);
+        }
+
+        /* Planet Labels (3D) */
+        .label {
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            background: var(--card-bg);
+            padding: 4px 10px;
+            border-radius: 4px;
+            border-left: 2px solid var(--primary);
+            pointer-events: none;
+            white-space: nowrap;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            margin-top: 40px;
+            padding: 15px 40px;
+            border-radius: 9999px;
+            text-decoration: none;
+            font-weight: 700;
+            border: 2px solid var(--primary);
+            color: white;
+            background: transparent;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 0.875rem;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: var(--primary);
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            border-color: var(--secondary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--secondary);
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.6);
+        }
+
+        /* Skills Grid */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1.5rem;
+            margin-top: 3rem;
+        }
+
+        .skill-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(139, 92, 246, 0.2);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .skill-card:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+        }
+
+        .skill-card.active {
+            border-color: var(--secondary);
+            box-shadow: 0 15px 40px rgba(6, 182, 212, 0.5);
+        }
+
+        .skill-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .skill-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+        }
+
+        .skill-description {
+            display: none;
+        }
+
+        /* Skill Popup Tooltip */
+        .skill-popup {
+            position: fixed;
+            left: 2rem;
+            top: 50%;
+            transform: translateY(-50%) translateX(-400px);
+            max-width: 350px;
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 2px solid var(--secondary);
+            border-radius: 16px;
+            padding: 2rem;
+            z-index: 200;
             opacity: 0;
-            transform: translateY(10px);
-            transition: all 0.4s ease;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 20px 60px rgba(6, 182, 212, 0.4);
         }
 
-        .expertise-card:hover .stack-pill {
+        .skill-popup.active {
             opacity: 1;
-            transform: translateY(0);
+            transform: translateY(-50%) translateX(0);
+            pointer-events: auto;
         }
 
-        .expertise-card .stack-pill:nth-child(1) { transition-delay: 0.1s; }
-        .expertise-card .stack-pill:nth-child(2) { transition-delay: 0.2s; }
-        .expertise-card .stack-pill:nth-child(3) { transition-delay: 0.3s; }
-        .expertise-card .stack-pill:nth-child(4) { transition-delay: 0.4s; }
-
-        .name-glow { text-shadow: 0 0 40px rgba(96, 165, 250, 0.3); }
-
-        .placeholder-pulse {
-            background: linear-gradient(90deg, #0f172a 25%, #1e293b 50%, #0f172a 75%);
-            background-size: 200% 100%;
-            animation: pulse 2.5s infinite linear;
-        }
-        @keyframes pulse { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
-
-        .hero-content {
-            max-width: min(90vw, 500px);
-            max-height: min(70vh, 500px);
+        .skill-popup-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.2);
         }
 
-        .hero-content h1 {
-            font-size: clamp(2rem, 8vw, 6rem);
+        .skill-popup-icon {
+            font-size: 2.5rem;
         }
 
-        .hero-content p {
-            font-size: clamp(0.875rem, 2vw, 1.25rem);
+        .skill-popup-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .skill-popup-text {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.7;
+        }
+
+        .skill-popup-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .skill-popup-close:hover {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--primary);
+        }
+
+        @media (max-width: 768px) {
+            .skill-popup {
+                left: 1rem;
+                right: 1rem;
+                max-width: calc(100% - 2rem);
+                transform: translateY(-50%) translateY(400px);
+                top: auto;
+                bottom: 2rem;
+            }
+
+            .skill-popup.active {
+                transform: translateY(0);
+            }
+        }
+
+        /* Contact Form Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(10, 1, 24, 0.95);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 16px;
+            padding: 3rem;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 2rem;
+            cursor: pointer;
+            transition: color 0.3s ease;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            color: var(--text-primary);
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.875rem 1rem;
+            background: rgba(10, 1, 24, 0.5);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-submit {
+            width: 100%;
+            padding: 1rem;
+            background: var(--primary);
+            border: none;
+            border-radius: 9999px;
+            color: white;
+            font-weight: 700;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 1rem;
+        }
+
+        .form-submit:hover {
+            background: var(--accent);
+            box-shadow: 0 0 30px rgba(139, 92, 246, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .form-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .form-status {
+            margin-top: 1rem;
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            display: none;
+        }
+
+        .form-status.success {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #22c55e;
+        }
+
+        .form-status.error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #ef4444;
         }
     </style>
 </head>
-<body class="bg-slate-950">
-
+<body>
+    <!-- 3D Canvas Container -->
     <div id="canvas-container"></div>
-    <div id="labels-container"></div>
 
-    <nav class="fixed w-full z-[100] py-6 px-6 md:px-12 flex justify-between items-center bg-slate-950/40 backdrop-blur-xl border-b border-white/5">
-        <a href="#" class="text-2xl font-black tracking-tighter gradient-text">MA.</a>
-        <div class="hidden md:flex gap-10 text-[10px] font-black uppercase tracking-[0.4em] items-center">
-            <a href="#expertise" class="hover:text-blue-400 transition">Expertise</a>
-            <a href="#projects" class="hover:text-blue-400 transition">Projects</a>
-            <a href="resume.html" class="bg-white text-slate-950 px-6 py-2 rounded-full hover:bg-blue-400 hover:text-white transition-all shadow-lg shadow-white/5">Resume</a>
-        </div>
+    <!-- Navigation -->
+    <nav>
+        <a href="#home">HOME</a>
+        <a href="#expertise">EXPERTISE</a>
+        <a href="#projects">PROJECTS</a>
+        <a href="#contact">CONTACT</a>
     </nav>
 
-    <section id="hero" class="justify-center text-center">
-        <div data-aos="zoom-out" data-aos-duration="1500" class="relative z-50 hero-content mx-auto px-6">
-            <h2 class="text-blue-500 font-mono tracking-[0.6em] mb-4 uppercase text-[10px] font-bold">Systems Architect</h2>
-            <h1 class="font-black mb-8 tracking-tighter name-glow leading-none">
-                Marlon <span class="gradient-text">Amunga</span>
-            </h1>
-            <p class="mx-auto text-slate-400 font-light mb-12 px-6">
-                Engineering <span class="text-white font-medium">resilient backends</span> and <span class="text-white font-medium">cinematic interfaces</span>.
-            </p>
-            <div class="flex gap-4 justify-center flex-wrap">
-                <a href="#expertise" class="bg-blue-600 text-white px-10 py-4 rounded-full text-xs font-black uppercase tracking-widest hover:bg-blue-500 transition-all">Explore Tech</a>
-                <a href="resume.html" class="bg-white/5 border border-white/10 text-white px-10 py-4 rounded-full text-xs font-black uppercase tracking-widest hover:bg-white/10 transition-all">View CV</a>
+    <!-- Content Sections -->
+    <div id="content">
+        <!-- Hero Section -->
+        <section id="home" class="section section-hero">
+            <div>
+                <h1 class="gradient-text">MARLON<br>AMUNGA</h1>
+                <p class="subtitle">SOFTWARE DEVELOPER & MACHINE LEARNING ENGINEER</p>
+                <a href="#projects" class="btn">Explore Projects</a>
             </div>
+        </section>
+
+        <!-- Expertise Section -->
+        <section id="expertise" class="section">
+            <div class="container">
+                <h2 class="gradient-text">Tech Stack</h2>
+                <p class="subtitle" style="margin-bottom: 2rem;">Technologies powering innovation across the digital cosmos</p>
+
+                <div class="skills-grid">
+                    <div class="skill-card" onclick="toggleSkill(this)">
+                        <div class="skill-icon">⚛️</div>
+                        <div class="skill-name">React</div>
+                        <div class="skill-description">Built interactive dashboards and business portfolios with React, reducing bounce rates by 40%. Expert in hooks, state management, and component architecture.</div>
+                    </div>
+                    <div class="skill-card" onclick="toggleSkill(this)">
+                        <div class="skill-icon">▲</div>
+                        <div class="skill-name">Next.js</div>
+                        <div class="skill-description">Developed production-grade SSR applications with Next.js for optimal performance and SEO. Experienced with API routes and server components.</div>
+                    </div>
+                    <div class="skill-card" onclick="toggleSkill(this)">
+                        <div class="skill-icon">🐍</div>
+                        <div class="skill-name">Python</div>
+                        <div class="skill-description">Core language for ML model development, data processing pipelines, and backend systems. Built real-time analytics platforms processing millions of events.</div>
+                    </div>
+                    <div class="skill-card" onclick="toggleSkill(this)">
+                        <div class="skill-icon">🎯</div>
+                        <div class="skill-name">Django</div>
+                        <div class="skill-description">Created task management tools and RESTful APIs with Django. Expertise in ORM optimization, authentication systems, and middleware implementation.</div>
+                    </div>
+                    <div class="skill-card" onclick="toggleSkill(this)">
+                        <div class="skill-icon">⚡</div>
+                        <div class="skill-name">FastAPI</div>
+                        <div class="skill-description">Architected high-performance microservices with sub-100ms response times. Built enterprise authentication and automated API documentation systems.</div>
+                    </div>
+                    <div class="skill-card" onclick="toggleSkill(this)">
+                        <div class="skill-icon">🟢</div>
+                        <div class="skill-name">Node.js</div>
+                        <div class="skill-description">Developed scalable backend services and real-time applications. Proficient in Express.js, async patterns, and event-driven architecture.</div>
+                    </div>
+                    <div class="skill-card" onclick="toggleSkill(this)">
+                        <div class="skill-icon">🐘</div>
+                        <div class="skill-name">PostgreSQL</div>
+                        <div class="skill-description">Designed complex database schemas with advanced indexing strategies. Expert in query optimization, transactions, and data integrity at scale.</div>
+                    </div>
+                    <div class="skill-card" onclick="toggleSkill(this)">
+                        <div class="skill-icon">🍃</div>
+                        <div class="skill-name">MongoDB</div>
+                        <div class="skill-description">Implemented NoSQL solutions for flexible data models. Experience with aggregation pipelines, sharding, and replica sets for high availability.</div>
+                    </div>
+                    <div class="skill-card" onclick="toggleSkill(this)">
+                        <div class="skill-icon">📦</div>
+                        <div class="skill-name">Redis</div>
+                        <div class="skill-description">Built caching layers and real-time analytics systems with Redis. Expertise in pub/sub patterns, data structures, and session management.</div>
+                    </div>
+                    <div class="skill-card" onclick="toggleSkill(this)">
+                        <div class="skill-icon">🐳</div>
+                        <div class="skill-name">Docker</div>
+                        <div class="skill-description">Containerized applications for consistent deployment across environments. Proficient in multi-stage builds, Docker Compose, and Kubernetes orchestration.</div>
+                    </div>
+                    <div class="skill-card" onclick="toggleSkill(this)">
+                        <div class="skill-icon">🤖</div>
+                        <div class="skill-name">TensorFlow</div>
+                        <div class="skill-description">Engineering ML translation models at Bitz to enhance regional communication. Experience with neural networks, NLP, and model optimization.</div>
+                    </div>
+                    <div class="skill-card" onclick="toggleSkill(this)">
+                        <div class="skill-icon">☁️</div>
+                        <div class="skill-name">AWS</div>
+                        <div class="skill-description">Deployed and managed cloud infrastructure on AWS EC2. Familiar with S3, RDS, Lambda, and CI/CD pipeline automation for production systems.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" class="section">
+            <div class="container">
+                <h2 class="gradient-text">Featured Projects</h2>
+                <p class="subtitle" style="margin-bottom: 2rem;">Deployed architectures and digital environments</p>
+
+                <div class="card-grid">
+                    <div class="card">
+                        <h3>Real-Time Analytics Platform</h3>
+                        <p>Distributed system processing millions of events per second with sub-100ms latency using Redis and PostgreSQL.</p>
+                        <div class="card-tech">
+                            <span class="tech-tag">Python</span>
+                            <span class="tech-tag">Redis</span>
+                            <span class="tech-tag">PostgreSQL</span>
+                            <span class="tech-tag">Docker</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Microservices Architecture</h3>
+                        <p>Scalable API ecosystem built with FastAPI, handling enterprise-grade authentication and data processing.</p>
+                        <div class="card-tech">
+                            <span class="tech-tag">FastAPI</span>
+                            <span class="tech-tag">Python</span>
+                            <span class="tech-tag">Docker</span>
+                            <span class="tech-tag">K8s</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3>Interactive Dashboard</h3>
+                        <p>Modern React-based analytics dashboard with real-time data visualization and responsive design.</p>
+                        <div class="card-tech">
+                            <span class="tech-tag">React</span>
+                            <span class="tech-tag">TypeScript</span>
+                            <span class="tech-tag">D3.js</span>
+                            <span class="tech-tag">FastAPI</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="section" style="min-height: 60vh;">
+            <div class="container" style="text-align: center;">
+                <h2 class="gradient-text">Let's Connect</h2>
+                <p class="subtitle" style="margin-bottom: 2rem;">Ready to build something extraordinary</p>
+                <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                    <button onclick="openContactForm()" class="btn">Get In Touch</button>
+                    <a href="https://github.com/marlonbino" class="btn btn-secondary" target="_blank">View GitHub</a>
+                    <a href="resume.html" class="btn btn-secondary">View Resume</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Skill Popup -->
+    <div id="skillPopup" class="skill-popup">
+        <button class="skill-popup-close" onclick="closeSkillPopup()">&times;</button>
+        <div class="skill-popup-header">
+            <div class="skill-popup-icon" id="popupIcon"></div>
+            <div class="skill-popup-title" id="popupTitle"></div>
         </div>
-    </section>
+        <div class="skill-popup-text" id="popupText"></div>
+    </div>
 
-    <section id="expertise" class="max-w-7xl mx-auto">
-        <div class="w-full">
-            <div class="mb-20 text-center" data-aos="fade-up">
-                <h3 class="text-blue-500 font-mono mb-2 uppercase tracking-[0.3em] text-[10px] font-bold">Capabilities</h3>
-                <h2 class="text-5xl md:text-6xl font-black text-white tracking-tight">Core Expertise.</h2>
-            </div>
-            
-            <div class="grid md:grid-cols-4 gap-6">
-                <div class="expertise-card p-10 rounded-[2.5rem]" data-aos="fade-up" data-aos-delay="100">
-                    <div class="w-14 h-14 bg-blue-500/10 rounded-2xl flex items-center justify-center mb-8 border border-blue-500/20">
-                        <i data-lucide="cpu" class="text-blue-400 w-7 h-7"></i>
-                    </div>
-                    <h4 class="text-white font-bold text-xl mb-4">Backend</h4>
-                    <p class="text-slate-500 text-sm leading-relaxed mb-8">Logic at scale with high-concurrency architecture.</p>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">FASTAPI</span>
-                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">DJANGO</span>
-                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">PYTHON</span>
-                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">NODE.JS</span>
-                    </div>
+    <!-- Contact Form Modal -->
+    <div id="contactModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeContactForm()">&times;</button>
+            <h2 class="gradient-text" style="margin-bottom: 0.5rem;">Get In Touch</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 2rem; font-size: 0.875rem;">Let's build something amazing together</p>
+
+            <form id="contactForm" onsubmit="handleSubmit(event)">
+                <div class="form-group">
+                    <label for="name">Your Name</label>
+                    <input type="text" id="name" name="name" required placeholder="John Doe">
                 </div>
 
-                <div class="expertise-card p-10 rounded-[2.5rem]" data-aos="fade-up" data-aos-delay="200">
-                    <div class="w-14 h-14 bg-purple-500/10 rounded-2xl flex items-center justify-center mb-8 border border-purple-500/20">
-                        <i data-lucide="terminal" class="text-purple-400 w-7 h-7"></i>
-                    </div>
-                    <h4 class="text-white font-bold text-xl mb-4">DevOps</h4>
-                    <p class="text-slate-500 text-sm leading-relaxed mb-8">Seamless deployment and infrastructure as code.</p>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">DOCKER</span>
-                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">AWS</span>
-                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">K8S</span>
-                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">GIT ACTIONS</span>
-                    </div>
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" required placeholder="john@example.com">
                 </div>
 
-                <div class="expertise-card p-10 rounded-[2.5rem]" data-aos="fade-up" data-aos-delay="300">
-                    <div class="w-14 h-14 bg-pink-500/10 rounded-2xl flex items-center justify-center mb-8 border border-pink-500/20">
-                        <i data-lucide="zap" class="text-pink-400 w-7 h-7"></i>
-                    </div>
-                    <h4 class="text-white font-bold text-xl mb-4">Frontend</h4>
-                    <p class="text-slate-500 text-sm leading-relaxed mb-8">Performance-driven, motion-rich user experiences.</p>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">REACT</span>
-                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">THREE.JS</span>
-                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">TAILWIND</span>
-                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">GSAP</span>
-                    </div>
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" name="subject" required placeholder="Project Inquiry">
                 </div>
 
-                <div class="expertise-card p-10 rounded-[2.5rem]" data-aos="fade-up" data-aos-delay="400">
-                    <div class="w-14 h-14 bg-emerald-500/10 rounded-2xl flex items-center justify-center mb-8 border border-emerald-500/20">
-                        <i data-lucide="database" class="text-emerald-400 w-7 h-7"></i>
-                    </div>
-                    <h4 class="text-white font-bold text-xl mb-4">Database</h4>
-                    <p class="text-slate-500 text-sm leading-relaxed mb-8">Highly optimized schemas and data integrity logic.</p>
-                    <div class="flex flex-wrap gap-2">
-                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">POSTGRES</span>
-                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">REDIS</span>
-                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">MONGODB</span>
-                        <span class="stack-pill bg-white/10 border border-white/10 px-3 py-1 rounded-full text-[9px] font-black text-white">GRAPHQL</span>
-                    </div>
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" required placeholder="Tell me about your project..."></textarea>
                 </div>
-            </div>
+
+                <button type="submit" class="form-submit">Send Message</button>
+
+                <div id="formStatus" class="form-status"></div>
+            </form>
         </div>
-    </section>
+    </div>
 
-    <section id="projects" class="max-w-7xl mx-auto">
-        <div class="w-full">
-            <div class="mb-20" data-aos="fade-right">
-                <h3 class="text-blue-500 font-mono mb-2 uppercase tracking-[0.3em] text-[10px] font-bold">Selected Works</h3>
-                <h2 class="text-5xl md:text-6xl font-black text-white tracking-tight">Project Gallery.</h2>
-            </div>
-            <div class="grid md:grid-cols-3 gap-8">
-                <div class="expertise-card p-5 rounded-[3rem] group" data-aos="zoom-in-up">
-                    <div class="w-full h-72 rounded-[2rem] placeholder-pulse mb-6"></div>
-                    <div class="px-2">
-                        <h4 class="text-white font-black text-lg uppercase">System Neural</h4>
-                        <p class="text-slate-500 text-[11px]">Real-time backend orchestration engine.</p>
-                    </div>
-                </div>
-                <div class="expertise-card p-5 rounded-[3rem] group" data-aos="zoom-in-up" data-aos-delay="200">
-                    <div class="w-full h-72 rounded-[2rem] placeholder-pulse mb-6"></div>
-                    <div class="px-2">
-                        <h4 class="text-white font-black text-lg uppercase">Prism UI</h4>
-                        <p class="text-slate-500 text-[11px]">Next-gen 3D visualization dashboard.</p>
-                    </div>
-                </div>
-                <div class="expertise-card p-5 rounded-[3rem] group" data-aos="zoom-in-up" data-aos-delay="400">
-                    <div class="w-full h-72 rounded-[2rem] placeholder-pulse mb-6"></div>
-                    <div class="px-2">
-                        <h4 class="text-white font-black text-lg uppercase">Cloud Horizon</h4>
-                        <p class="text-slate-500 text-[11px]">Automated infrastructure scaling suite.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
+    <script type="importmap">
+        {
+          "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+          }
+        }
+    </script>
 
-    <footer class="py-20 text-center border-t border-white/5 opacity-40 text-[9px] font-bold uppercase tracking-[0.6em]">
-        <p>Marlon Amunga &copy; 2025 // Innovation through Architecture</p>
-    </footer>
+    <script type="module">
+        import * as THREE from 'three';
+        import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
-        lucide.createIcons();
-        AOS.init({ duration: 1200, once: false });
-
-        const container = document.getElementById('canvas-container');
-        const labelContainer = document.getElementById('labels-container');
+        // --- SETUP ---
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 2000);
         const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
         renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        container.appendChild(renderer.domElement);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.getElementById('canvas-container').appendChild(renderer.domElement);
 
-        let rotationSpeed = 0.0018; 
-        const sphereGeom = new THREE.SphereGeometry(250, 50, 50);
-        const sphereMat = new THREE.PointsMaterial({ color: 0x3b82f6, size: 1.2, transparent: true, opacity: 0.15 });
-        const globe = new THREE.Points(sphereGeom, sphereMat);
-        scene.add(globe);
+        // CSS 2D Label Renderer
+        const labelRenderer = new CSS2DRenderer();
+        labelRenderer.setSize(window.innerWidth, window.innerHeight);
+        labelRenderer.domElement.style.position = 'absolute';
+        labelRenderer.domElement.style.top = '0px';
+        labelRenderer.domElement.style.pointerEvents = 'none';
+        document.getElementById('canvas-container').appendChild(labelRenderer.domElement);
 
-        const skills = ['Python', 'Django', 'FastAPI', 'Node.js', 'Docker', 'AWS', 'React', 'Three.js', 'PostgreSQL', 'Redis'];
-        const labels = skills.map((skill, i) => {
-            const el = document.createElement('div');
-            el.className = 'skill-tag';
-            el.innerText = skill;
-            labelContainer.appendChild(el);
-            return {
-                element: el,
-                phi: Math.acos(-1 + (2 * i) / skills.length), 
-                theta: Math.sqrt(skills.length * Math.PI) * Math.acos(-1 + (2 * i) / skills.length),
-                distance: 330, speedFactor: 1.4
-            };
+        // --- LIGHTING ---
+        const sunLight = new THREE.PointLight(0xffffff, 1500, 200);
+        scene.add(sunLight);
+        const ambient = new THREE.AmbientLight(0x404040, 1);
+        scene.add(ambient);
+
+        // --- STARFIELD (Realistic depth) ---
+        const starGeometry = new THREE.BufferGeometry();
+        const starPositions = [];
+        for(let i=0; i<6000; i++) {
+            const [x, y, z] = Array(3).fill().map(() => THREE.MathUtils.randFloatSpread(1500));
+            starPositions.push(x, y, z);
+        }
+        starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+        const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0xffffff, size: 0.7 }));
+        scene.add(stars);
+
+        // --- CENTRAL CORE (GLOWING SUN) ---
+        const sunGeom = new THREE.SphereGeometry(6, 64, 64);
+        const sunMat = new THREE.MeshStandardMaterial({
+            emissive: 0x8b5cf6,
+            emissiveIntensity: 2,
+            color: 0x000000
+        });
+        const sun = new THREE.Mesh(sunGeom, sunMat);
+        scene.add(sun);
+
+        // --- PLANET GENERATOR ---
+        const skills = [
+            { name: 'PYTHON', dist: 18, size: 1.2, color: 0x4B8BBE },
+            { name: 'FASTAPI', dist: 25, size: 0.9, color: 0x05998b },
+            { name: 'DJANGO', dist: 32, size: 1.4, color: 0x092e20 },
+            { name: 'REACT', dist: 40, size: 1.1, color: 0x61dbfb },
+            { name: 'REDIS', dist: 48, size: 0.8, color: 0xd82c20 },
+            { name: 'POSTGRES', dist: 58, size: 1.5, color: 0x336791 },
+            { name: 'DOCKER', dist: 68, size: 1.3, color: 0x2496ed }
+        ];
+
+        const planets = [];
+
+        skills.forEach((data) => {
+            // 1. Orbit Path (Ring)
+            const ringGeom = new THREE.RingGeometry(data.dist, data.dist + 0.1, 128);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, side: THREE.DoubleSide });
+            const ring = new THREE.Mesh(ringGeom, ringMat);
+            ring.rotation.x = Math.PI / 2;
+            scene.add(ring);
+
+            // 2. Planet (Realistic Mesh)
+            const pGeom = new THREE.SphereGeometry(data.size, 32, 32);
+            const pMat = new THREE.MeshStandardMaterial({ 
+                color: data.color, 
+                roughness: 0.4, 
+                metalness: 0.6 
+            });
+            const planet = new THREE.Mesh(pGeom, pMat);
+            
+            // 3. Label
+            const div = document.createElement('div');
+            div.className = 'label';
+            div.textContent = data.name;
+            const label = new CSS2DObject(div);
+            label.position.set(0, data.size + 1, 0);
+            planet.add(label);
+
+            const pivot = new THREE.Group();
+            pivot.rotation.y = Math.random() * Math.PI * 2;
+            pivot.add(planet);
+            planet.position.set(data.dist, 0, 0);
+            
+            scene.add(pivot);
+            planets.push({ pivot, planet, speed: (Math.random() * 0.005) + 0.002 });
         });
 
-        camera.position.z = 800;
+        camera.position.set(0, 50, 100);
+        camera.lookAt(0, 0, 0);
+
+        // --- SCROLL-BASED CAMERA MOVEMENT ---
+        let targetCameraPosition = { x: 0, y: 50, z: 100 };
 
         window.addEventListener('scroll', () => {
-            const scrollPercent = window.scrollY / window.innerHeight;
-            const opacity = Math.max(0, 1 - scrollPercent * 1.8);
-            container.style.opacity = opacity;
-            labelContainer.style.opacity = opacity;
+            const scrollPercent = window.scrollY / (document.body.scrollHeight - window.innerHeight);
+
+            // Slowly rotate camera based on scroll
+            targetCameraPosition.x = Math.sin(scrollPercent * Math.PI * 2) * 30;
+            targetCameraPosition.y = 50 - (scrollPercent * 20);
+            targetCameraPosition.z = 100 - (scrollPercent * 30);
         });
 
-        function animate() {
-            requestAnimationFrame(animate);
-            globe.rotation.y += rotationSpeed;
-            globe.rotation.x += rotationSpeed * 0.1;
+        // Smooth camera lerp
+        function updateCamera() {
+            camera.position.x += (targetCameraPosition.x - camera.position.x) * 0.05;
+            camera.position.y += (targetCameraPosition.y - camera.position.y) * 0.05;
+            camera.position.z += (targetCameraPosition.z - camera.position.z) * 0.05;
+            camera.lookAt(0, 0, 0);
+        }
 
-            labels.forEach((label) => {
-                label.theta += rotationSpeed * label.speedFactor; 
-                const x = label.distance * Math.sin(label.phi) * Math.cos(label.theta);
-                const y = label.distance * Math.sin(label.phi) * Math.sin(label.theta);
-                const z = label.distance * Math.cos(label.phi);
-                const vector = new THREE.Vector3(x, y, z);
-                vector.applyAxisAngle(new THREE.Vector3(0, 1, 0), globe.rotation.y);
-                vector.applyAxisAngle(new THREE.Vector3(1, 0, 0), globe.rotation.x);
-                vector.project(camera);
-                const screenX = (vector.x * .5 + .5) * window.innerWidth;
-                const screenY = (-(vector.y * .5) + .5) * window.innerHeight;
-                label.element.style.transform = `translate(-50%, -50%) translate(${screenX}px, ${screenY}px)`;
-                label.element.style.opacity = vector.z > 0.6 ? '0.05' : '1';
-                label.element.style.zIndex = vector.z > 0.6 ? '1' : '30';
+        // --- NAVIGATION ACTIVE STATE ---
+        const sections = document.querySelectorAll('.section');
+        const navLinks = document.querySelectorAll('nav a');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (window.scrollY >= (sectionTop - 200)) {
+                    current = section.getAttribute('id');
+                }
             });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === '#' + current) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // --- SCROLL ANIMATIONS FOR CARDS ---
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all cards and skill cards
+        document.querySelectorAll('.card, .skill-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+
+        function animate(time) {
+            requestAnimationFrame(animate);
+            TWEEN.update(time);
+
+            updateCamera();
+
+            sun.rotation.y += 0.005;
+            stars.rotation.y += 0.0001;
+
+            planets.forEach(p => {
+                p.pivot.rotation.y += p.speed;
+                p.planet.rotation.y += 0.01; // Planet self-rotation
+            });
+
             renderer.render(scene, camera);
+            labelRenderer.render(scene, camera);
         }
 
         window.addEventListener('resize', () => {
             camera.aspect = window.innerWidth / window.innerHeight;
             camera.updateProjectionMatrix();
             renderer.setSize(window.innerWidth, window.innerHeight);
+            labelRenderer.setSize(window.innerWidth, window.innerHeight);
         });
+
         animate();
+    </script>
+
+    <script>
+        // Skill Card Toggle Function
+        function toggleSkill(card) {
+            const icon = card.querySelector('.skill-icon').textContent;
+            const name = card.querySelector('.skill-name').textContent;
+            const description = card.querySelector('.skill-description').textContent;
+
+            const popup = document.getElementById('skillPopup');
+            const popupIcon = document.getElementById('popupIcon');
+            const popupTitle = document.getElementById('popupTitle');
+            const popupText = document.getElementById('popupText');
+
+            // If clicking the same card that's already active, close the popup
+            if (card.classList.contains('active')) {
+                closeSkillPopup();
+                return;
+            }
+
+            // Remove active class from all cards
+            document.querySelectorAll('.skill-card').forEach(otherCard => {
+                otherCard.classList.remove('active');
+            });
+
+            // Add active class to clicked card
+            card.classList.add('active');
+
+            // Update popup content
+            popupIcon.textContent = icon;
+            popupTitle.textContent = name;
+            popupText.textContent = description;
+
+            // Show popup
+            popup.classList.add('active');
+        }
+
+        function closeSkillPopup() {
+            const popup = document.getElementById('skillPopup');
+            popup.classList.remove('active');
+
+            // Remove active class from all cards
+            document.querySelectorAll('.skill-card').forEach(card => {
+                card.classList.remove('active');
+            });
+        }
+
+        // Close popup when clicking outside
+        document.addEventListener('click', (e) => {
+            const popup = document.getElementById('skillPopup');
+            const isSkillCard = e.target.closest('.skill-card');
+            const isPopup = e.target.closest('.skill-popup');
+
+            if (!isSkillCard && !isPopup && popup.classList.contains('active')) {
+                closeSkillPopup();
+            }
+        });
+
+        // Close popup with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeSkillPopup();
+            }
+        });
+
+        // Contact Form Modal Functions
+        function openContactForm() {
+            const modal = document.getElementById('contactModal');
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeContactForm() {
+            const modal = document.getElementById('contactModal');
+            modal.classList.remove('active');
+            document.body.style.overflow = 'auto';
+
+            // Reset form after closing
+            setTimeout(() => {
+                document.getElementById('contactForm').reset();
+                document.getElementById('formStatus').style.display = 'none';
+            }, 300);
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('contactModal').addEventListener('click', (e) => {
+            if (e.target.id === 'contactModal') {
+                closeContactForm();
+            }
+        });
+
+        // Close modal with Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeContactForm();
+            }
+        });
+
+        // Handle form submission
+        async function handleSubmit(event) {
+            event.preventDefault();
+
+            const form = event.target;
+            const submitBtn = form.querySelector('.form-submit');
+            const statusDiv = document.getElementById('formStatus');
+
+            // Get form data
+            const formData = {
+                name: form.name.value,
+                email: form.email.value,
+                subject: form.subject.value,
+                message: form.message.value
+            };
+
+            // Disable submit button
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+
+            try {
+                // Create mailto link as fallback
+                const mailtoLink = `mailto:marlonisaiah12@gmail.com?subject=${encodeURIComponent(formData.subject)}&body=${encodeURIComponent(
+                    `Name: ${formData.name}\nEmail: ${formData.email}\n\nMessage:\n${formData.message}`
+                )}`;
+
+                // Open default email client
+                window.location.href = mailtoLink;
+
+                // Show success message
+                statusDiv.className = 'form-status success';
+                statusDiv.textContent = 'Opening your email client...';
+                statusDiv.style.display = 'block';
+
+                // Reset form after delay
+                setTimeout(() => {
+                    form.reset();
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Send Message';
+                    statusDiv.style.display = 'none';
+                    closeContactForm();
+                }, 2000);
+
+            } catch (error) {
+                // Show error message
+                statusDiv.className = 'form-status error';
+                statusDiv.textContent = 'Something went wrong. Please try again.';
+                statusDiv.style.display = 'block';
+
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send Message';
+            }
+        }
     </script>
 </body>
 </html>
